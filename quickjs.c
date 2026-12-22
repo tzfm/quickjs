@@ -46213,6 +46213,8 @@ static JSValue js_iterator_helper_next(JSContext *ctx, JSValueConst this_val,
             if (magic == GEN_MAGIC_RETURN)
                 goto close;
             while (it->count > 0) {
+                if (js_poll_interrupts(ctx))
+                    goto step_fail;
                 it->count--;
                 item = JS_IteratorNext(ctx, it->obj, it->next, 0, NULL, pdone);
                 if (JS_IsException(item))
@@ -49028,6 +49030,8 @@ static JSValue js_math_sumPrecise(JSContext *ctx, JSValueConst this_val,
         goto fail;
     sum_precise_init(s);
     for (;;) {
+        if (js_poll_interrupts(ctx))
+            goto fail;
         item = JS_IteratorNext(ctx, iter, next, 0, NULL, &done);
         if (JS_IsException(item))
             goto fail;
@@ -54247,6 +54251,8 @@ static JSValue js_set_isDisjointFrom(JSContext *ctx, JSValueConst this_val,
             goto exception;
         found = false;
         for (;;) {
+            if (js_poll_interrupts(ctx))
+                goto exception;
             item = JS_IteratorNext(ctx, iter, next, 0, NULL, &done);
             if (JS_IsException(item))
                 goto exception;
@@ -54423,6 +54429,8 @@ static JSValue js_set_intersection(JSContext *ctx, JSValueConst this_val,
             goto exception;
         t = JS_GetOpaque(newset, JS_CLASS_SET);
         for (;;) {
+            if (js_poll_interrupts(ctx))
+                goto exception;
             item = JS_IteratorNext(ctx, iter, next, 0, NULL, &done);
             if (JS_IsException(item))
                 goto exception;
@@ -54519,6 +54527,8 @@ static JSValue js_set_difference(JSContext *ctx, JSValueConst this_val,
             goto exception;
         t = JS_GetOpaque(newset, JS_CLASS_SET);
         for (;;) {
+            if (js_poll_interrupts(ctx))
+                goto exception;
             item = JS_IteratorNext(ctx, iter, next, 0, NULL, &done);
             if (JS_IsException(item))
                 goto exception;
